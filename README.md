@@ -57,9 +57,38 @@ Copy `.env.example` to `.env` and set values:
 cp .env.example .env
 ```
 
+## One-Time Client Setup (no repeated server input)
+
+Initialize a local profile once:
+
+```bash
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh init-client
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh client-status
+```
+
+This creates:
+
+- `~/.config/openclaw-vps-bootstrap/config.env`
+
+After that, `oc_bootstrap.sh` reads host/user/ports from the local profile automatically.
+You do not need to retype server details every run.
+
+For passwordless day-to-day usage:
+
+1. Use SSH keys in `~/.ssh/config`
+2. Load key into agent:
+
+```bash
+ssh-add ~/.ssh/your_key
+```
+
+If automation needs privileged changes and sudo prompts for password, run bootstrap via root key login or configure tightly scoped sudo policy.
+
 ## Usage
 
 ```bash
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh init-client
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh client-status
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh preflight
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh plan
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh apply

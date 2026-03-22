@@ -13,23 +13,29 @@ Treat this as server bootstrap and hardening, not local desktop setup.
 
 ## Workflow
 
-1. Run preflight before changes:
+1. Initialize local client profile once:
+- `bash scripts/oc_bootstrap.sh init-client`
+- `bash scripts/oc_bootstrap.sh client-status`
+
+2. Run preflight before changes:
 - `bash scripts/oc_bootstrap.sh preflight`
 - `bash scripts/oc_bootstrap.sh plan`
 
-2. Apply baseline setup remotely:
+3. Apply baseline setup remotely:
 - `bash scripts/oc_bootstrap.sh apply`
 
-3. Verify runtime and security state:
+4. Verify runtime and security state:
 - `bash scripts/oc_bootstrap.sh verify`
 
-4. Hand off manual steps:
+5. Hand off manual steps:
 - `bash scripts/oc_bootstrap.sh next-steps`
 
 ## Command Surface
 
 Use [`scripts/oc_bootstrap.sh`](scripts/oc_bootstrap.sh):
 
+- `init-client [--force]`: save local profile so host/port/user are not re-entered every run
+- `client-status`: show effective local config and SSH readiness checks
 - `preflight`: remote reachability, OS, privileges, prerequisites
 - `plan`: print effective settings and intended changes
 - `apply`: apply secure baseline on the remote VPS

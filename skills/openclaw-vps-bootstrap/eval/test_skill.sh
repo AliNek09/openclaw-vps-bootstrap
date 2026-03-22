@@ -27,6 +27,8 @@ echo
 echo "-- Script sanity --"
 bash -n "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "bash syntax ok" || fail "bash syntax failed"
 USAGE="$(bash "${SKILL_DIR}/scripts/oc_bootstrap.sh" --help 2>&1 || true)"
+echo "${USAGE}" | grep -q "init-client" && pass "usage contains init-client" || fail "missing init-client in usage"
+echo "${USAGE}" | grep -q "client-status" && pass "usage contains client-status" || fail "missing client-status in usage"
 echo "${USAGE}" | grep -q "preflight" && pass "usage contains preflight" || fail "missing preflight in usage"
 echo "${USAGE}" | grep -q "apply" && pass "usage contains apply" || fail "missing apply in usage"
 echo "${USAGE}" | grep -q "verify" && pass "usage contains verify" || fail "missing verify in usage"
