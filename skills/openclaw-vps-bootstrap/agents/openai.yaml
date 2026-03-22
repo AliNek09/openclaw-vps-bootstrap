@@ -1,0 +1,4 @@
+interface:
+  display_name: "OpenClaw VPS Bootstrap"
+  short_description: "Remote-only OpenClaw VPS bootstrap and hardening over SSH"
+  default_prompt: "Use $openclaw-vps-bootstrap to preflight, apply, and verify remote OpenClaw setup on my VPS via SSH. Keep gateway loopback-only and treat my local machine as control client only."
