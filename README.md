@@ -17,6 +17,7 @@ Setting up OpenClaw securely on a fresh server is repetitive and easy to misconf
 - OpenClaw install and gateway daemon
 - loopback-only gateway exposure
 - Tailscale-ready private access
+- encrypted backups and recovery checks
 
 This skill standardizes those steps into a repeatable remote workflow.
 
@@ -38,6 +39,14 @@ npx skills add AliNek09/openclaw-vps-bootstrap
 2. Host alias in local `~/.ssh/config` (recommended)
 3. Root login or passwordless sudo for automation run
 4. Tailscale optional but recommended
+5. Local age keypair for encrypted backups:
+
+```bash
+age-keygen -o ~/.age/openclaw-vps.key
+grep '^# public key:' ~/.age/openclaw-vps.key
+```
+
+Only the public `age1...` recipient goes into `.env`. The private key stays local and must never be copied to the VPS or committed.
 
 Example SSH config:
 
@@ -93,6 +102,10 @@ bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh preflight
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh plan
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh apply
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh verify
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh backup-plan
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh backup-setup
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh backup-run
+bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh backup-status
 bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh next-steps
 ```
 
@@ -106,8 +119,34 @@ bash skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh next-steps
 - loopback gateway baseline config
 - optional tailscaled install/start
 - optional `tailscale serve` if already authenticated
+- optional age-encrypted backup script, cron, audit rules, and restricted backup-pull access
 
 By default, root SSH key fallback is kept (`PermitRootLogin prohibit-password`) for break-glass recovery.
+The OpenClaw runtime user is not added to the sudo group unless `OPENCLAW_TARGET_USER_SUDO=1`.
+
+## Backup and Recovery
+
+Backups are designed to be useful without putting sensitive data in this repository:
+
+- The VPS writes encrypted files to `/var/backups/openclaw/openclaw_*.tar.gz.age`.
+- The backup stream is `tar | age`; no plaintext archive is written to disk.
+- The backup includes `~/.openclaw/openclaw.json`, `~/.openclaw/.env`, credentials, auth profiles, and user systemd metadata.
+- The age private identity stays on your local machine.
+- Optional restricted backup-pull SSH access can be configured with `OPENCLAW_BACKUP_PULL_PUBLIC_KEY` and `OPENCLAW_BACKUP_PULL_FROM`.
+
+Example pull command after configuring restricted backup-pull:
+
+```bash
+rsync -avzP -e "ssh -p 5614" \
+  backup-pull@openclaw-vps:/var/backups/openclaw/ \
+  ~/Backups/openclaw-vps/
+```
+
+Verify locally without extracting secrets to the repo:
+
+```bash
+age -d -i ~/.age/openclaw-vps.key ~/Backups/openclaw-vps/openclaw_LATEST.tar.gz.age | tar tzf -
+```
 
 ## Manual follow-up
 
@@ -125,6 +164,7 @@ See:
 - `.env` is ignored
 - Script parses `.env` as data (does not execute it via `source`)
 - Gateway is configured loopback-first
+- Backup private keys and decrypted archives must never be committed
 
 ## Official references
 

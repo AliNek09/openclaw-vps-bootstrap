@@ -27,7 +27,13 @@ Treat this as server bootstrap and hardening, not local desktop setup.
 4. Verify runtime and security state:
 - `bash scripts/oc_bootstrap.sh verify`
 
-5. Hand off manual steps:
+5. Configure and verify encrypted backups when `OPENCLAW_BACKUP_AGE_RECIPIENT` is set:
+- `bash scripts/oc_bootstrap.sh backup-plan`
+- `bash scripts/oc_bootstrap.sh backup-setup`
+- `bash scripts/oc_bootstrap.sh backup-run`
+- `bash scripts/oc_bootstrap.sh backup-status`
+
+6. Hand off manual steps:
 - `bash scripts/oc_bootstrap.sh next-steps`
 
 ## Command Surface
@@ -40,6 +46,10 @@ Use [`scripts/oc_bootstrap.sh`](scripts/oc_bootstrap.sh):
 - `plan`: print effective settings and intended changes
 - `apply`: apply secure baseline on the remote VPS
 - `verify`: check service/runtime/security state after apply
+- `backup-plan`: explain encrypted backup coverage and requirements
+- `backup-setup`: install age backup script, cron, audit watches, and optional restricted backup-pull user
+- `backup-run`: trigger a manual encrypted backup
+- `backup-status`: inspect backup config, recent artifacts, and logs
 - `next-steps`: print manual follow-up (OAuth, Tailscale auth, model setup)
 - `run <cmd>`: run scoped ad-hoc remote command
 - `shell`: open interactive remote shell
@@ -50,7 +60,10 @@ Use [`scripts/oc_bootstrap.sh`](scripts/oc_bootstrap.sh):
 - Keep gateway local-only (`bind: loopback`) by default.
 - Keep password SSH login disabled; use SSH keys.
 - Keep root fallback SSH keys unless user explicitly asks to remove them.
+- Install target-user SSH keys before disabling root fallback.
+- Keep the runtime user out of sudo unless `OPENCLAW_TARGET_USER_SUDO=1`.
 - Never print or persist model keys, gateway tokens, OAuth callback codes, or private keys.
+- Use only age public recipients on the VPS; never copy the private age identity to the VPS.
 - Validate config and service health after each change.
 
 ## References

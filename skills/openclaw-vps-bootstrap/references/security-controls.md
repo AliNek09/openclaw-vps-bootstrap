@@ -41,3 +41,11 @@ Use this checklist after `apply` and after any major config change.
 - do not commit `.env`
 - do not paste OAuth callbacks/tokens in chat logs
 - rotate credentials immediately on accidental leak
+
+## 7) Encrypted backup
+
+- `OPENCLAW_BACKUP_AGE_RECIPIENT` is a public `age1...` recipient only
+- private age identity stays local, never on the VPS
+- backup artifacts end in `.tar.gz.age`
+- decrypted backup output is never written inside this repository
+- optional restricted backup-pull key uses forced `rsync --server --sender` only

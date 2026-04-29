@@ -1,0 +1,31 @@
+name: eval
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  eval:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Shell syntax
+        run: bash -n skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh
+
+      - name: Skill eval
+        run: bash skills/openclaw-vps-bootstrap/eval/test_skill.sh
+
+      - name: Optional shellcheck
+        run: |
+          if command -v shellcheck >/dev/null 2>&1; then
+            shellcheck skills/openclaw-vps-bootstrap/scripts/oc_bootstrap.sh
+          else
+            echo "shellcheck not installed; skipping"
+          fi
+
+      - name: Secret pattern scan
+        run: |
+          ! grep -RInE --exclude-dir=.git -- \
+            '-----BEGIN (OPENSSH|RSA|EC|DSA|AGE) PRIVATE KEY-----|sk-[A-Za-z0-9_-]{20,}|ghp_[A-Za-z0-9_]{20,}|xox[baprs]-[A-Za-z0-9-]+' .

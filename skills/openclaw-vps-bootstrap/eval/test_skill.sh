@@ -32,6 +32,10 @@ echo "${USAGE}" | grep -q "client-status" && pass "usage contains client-status"
 echo "${USAGE}" | grep -q "preflight" && pass "usage contains preflight" || fail "missing preflight in usage"
 echo "${USAGE}" | grep -q "apply" && pass "usage contains apply" || fail "missing apply in usage"
 echo "${USAGE}" | grep -q "verify" && pass "usage contains verify" || fail "missing verify in usage"
+echo "${USAGE}" | grep -q "backup-plan" && pass "usage contains backup-plan" || fail "missing backup-plan in usage"
+echo "${USAGE}" | grep -q "backup-setup" && pass "usage contains backup-setup" || fail "missing backup-setup in usage"
+echo "${USAGE}" | grep -q "backup-run" && pass "usage contains backup-run" || fail "missing backup-run in usage"
+echo "${USAGE}" | grep -q "backup-status" && pass "usage contains backup-status" || fail "missing backup-status in usage"
 
 if grep -nE 'source[[:space:]]+\.env|source[[:space:]]+"\$\{HOME\}/\.openclaw/\.env"' "${SKILL_DIR}/scripts/oc_bootstrap.sh" >/dev/null; then
   fail "script sources .env directly"
@@ -54,6 +58,24 @@ for f in "${SKILL_DIR}/SKILL.md" "${SKILL_DIR}/scripts/oc_bootstrap.sh" "${REPO_
     pass "$(basename "${f}") has no non-loopback hardcoded IPv4"
   fi
 done
+
+echo
+echo "-- Hardening and backup checks --"
+grep -q "OPENCLAW_BOOTSTRAP_SSH_PORT" "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "supports separate bootstrap ssh port" || fail "missing OPENCLAW_BOOTSTRAP_SSH_PORT"
+grep -q "OPENCLAW_TARGET_AUTHORIZED_KEYS_FILE" "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "supports target authorized keys file" || fail "missing target authorized keys file"
+grep -q "OPENCLAW_TARGET_USER_SUDO" "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "runtime sudo is explicit opt-in" || fail "missing explicit runtime sudo flag"
+grep -q "OPENCLAW_BACKUP_AGE_RECIPIENT" "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "supports age backup recipient" || fail "missing age backup recipient"
+grep -q "openclaw-vps-backup.sh" "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "installs backup script" || fail "missing backup script install"
+grep -q "tar .*| age -R" "${SKILL_DIR}/scripts/oc_bootstrap.sh" && pass "backup streams tar directly to age" || fail "backup does not stream tar to age"
+
+if grep -q 'usermod -aG sudo .*TARGET_USER' "${SKILL_DIR}/scripts/oc_bootstrap.sh" && ! grep -q 'OPENCLAW_TARGET_USER_SUDO=1' "${SKILL_DIR}/scripts/oc_bootstrap.sh"; then
+  fail "runtime user sudo is not guarded by explicit opt-in"
+else
+  pass "runtime user sudo requires explicit opt-in"
+fi
+
+grep -q "OPENCLAW_BACKUP_AGE_RECIPIENT" "${REPO_DIR}/.env.example" && pass ".env.example documents backup recipient" || fail ".env.example missing backup recipient"
+grep -q "restricted backup-pull" "${REPO_DIR}/README.md" && pass "README documents restricted backup-pull" || fail "README missing restricted backup-pull"
 
 echo
 echo "=== Results: ${PASS}/${TOTAL} passed, ${FAIL} failed ==="
